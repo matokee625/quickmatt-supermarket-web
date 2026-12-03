@@ -39,10 +39,21 @@ const OrderSchema = new mongoose.Schema(
     total: { type: Number, required: true },
     earnedPoints: { type: Number, default: 0 },
     payment: {
-      method: { type: String, enum: ['mpesa', 'card', 'cash'], default: 'mpesa' },
-      status: { type: String, enum: ['Pending', 'Paid', 'Failed'], default: 'Pending' },
+      method: { type: String, enum: ['mpesa', 'paybill', 'card', 'cod', 'cash'], default: 'paybill' },
+      status: {
+        type: String,
+        enum: ['Pending', 'Pending Verification', 'Paid', 'Pay on Delivery', 'Failed'],
+        default: 'Pending Verification',
+      },
       mpesaReceipt: { type: String },
+      paybillNumber: { type: String, default: '400200' },
+      accountNumber: { type: String, default: '1115252' },
       phone: { type: String },
+    },
+    rider: {
+      name: { type: String, default: 'REUBEN MATOKE' },
+      phone: { type: String, default: '+254799014136' },
+      vehicle: { type: String, default: 'Express Dispatch KME 789A' },
     },
     status: {
       type: String,

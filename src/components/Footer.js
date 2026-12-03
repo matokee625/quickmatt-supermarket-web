@@ -140,11 +140,18 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <FiPhone className="w-4 h-4 text-[#E31E24] flex-shrink-0" />
-                <a href="tel:+254709123000" className="hover:text-white">+254 709 123 000</a>
+                <a href="tel:+254799014136" className="hover:text-white">+254 799 014 136</a>
               </li>
               <li className="flex items-center gap-2.5">
                 <FiMail className="w-4 h-4 text-[#E31E24] flex-shrink-0" />
-                <a href="mailto:customercare@quickmart.co.ke" className="hover:text-white">customercare@quickmart.co.ke</a>
+                <a
+                  href="https://wa.me/254799014136"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-white text-emerald-400 font-semibold"
+                >
+                  WhatsApp Orders (+254 799 014 136)
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <FiClock className="w-4 h-4 text-[#E31E24] flex-shrink-0" />

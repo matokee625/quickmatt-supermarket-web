@@ -49,8 +49,9 @@ export default function CheckoutPage() {
   const { createOrder, loyaltyPoints } = useOrder();
   const { addToast } = useToast();
 
-  const [paymentMethod, setPaymentMethod] = useState('mpesa'); // 'mpesa' | 'card' | 'cod'
-  const [mpesaPhone, setMpesaPhone] = useState(deliveryAddress.phone || '0712345678');
+  const [paymentMethod, setPaymentMethod] = useState('paybill'); // 'paybill' | 'mpesa' | 'cod'
+  const [mpesaPhone, setMpesaPhone] = useState(deliveryAddress.phone || '');
+  const [mpesaCode, setMpesaCode] = useState('');
   const [useLoyaltyPoints, setUseLoyaltyPoints] = useState(false);
   const [isMpesaModalOpen, setIsMpesaModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -85,7 +86,7 @@ export default function CheckoutPage() {
     setDeliveryAddress((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handlePlaceOrderClick = (e) => {
+  const handlePlaceOrderClick = async (e) => {
     e.preventDefault();
 
     if (!deliveryAddress.fullName || !deliveryAddress.phone) {
@@ -98,25 +99,35 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (paymentMethod === 'paybill') {
+      const cleanedCode = mpesaCode.trim().toUpperCase();
+      if (!/^[A-Z0-9]{8,12}$/.test(cleanedCode)) {
+        addToast('Please pay via Paybill 400200 (Acc 1115252) and enter your valid M-Pesa confirmation code (e.g. SK49ABC123)', 'error');
+        return;
+      }
+      await finalizeOrder({
+        method: 'paybill',
+        mpesaReceipt: cleanedCode,
+        status: 'Pending Verification',
+        phone: mpesaPhone || deliveryAddress.phone,
+      });
+      return;
+    }
+
     if (paymentMethod === 'mpesa') {
       setIsMpesaModalOpen(true);
     } else {
-      finalizeOrder({
-        method: paymentMethod,
-        status:
-          paymentMethod === 'card'
-            ? 'Paid (Card)'
-            : paymentMethod === 'paybill'
-              ? `Pending Paybill Verification (${MPESA_PAYBILL} / ${MPESA_ACCOUNT_NUMBER})`
-              : 'Pending (Pay on Delivery)',
+      await finalizeOrder({
+        method: 'cod',
+        status: 'Pay on Delivery',
       });
     }
   };
 
-  const finalizeOrder = (paymentDetails) => {
+  const finalizeOrder = async (paymentDetails) => {
     setIsSubmitting(true);
 
-    const newOrder = createOrder({
+    const newOrder = await createOrder({
       branch: selectedBranch,
       fulfillmentMode,
       deliveryAddress,
@@ -135,15 +146,15 @@ export default function CheckoutPage() {
 
     setTimeout(() => {
       router.push(`/orders/${newOrder.id}`);
-    }, 800);
+    }, 600);
   };
 
-  const handleMpesaSuccess = (mpesaData) => {
+  const handleMpesaSuccess = async (mpesaData) => {
     setIsMpesaModalOpen(false);
-    finalizeOrder({
-      method: 'mpesa',
+    await finalizeOrder({
+      method: 'paybill',
       mpesaReceipt: mpesaData.receiptNumber,
-      status: 'Paid',
+      status: mpesaData.verified ? 'Paid' : 'Pending Verification',
       phone: mpesaData.phone,
     });
   };
@@ -345,58 +356,7 @@ export default function CheckoutPage() {
               </div>
 
               <div className="space-y-3">
-                {/* Lipa na M-Pesa Option */}
-                <div
-                  onClick={() => setPaymentMethod('mpesa')}
-                  className={`p-4 rounded-2xl border cursor-pointer transition-all ${
-                    paymentMethod === 'mpesa'
-                      ? 'border-[#009639] bg-green-50/50 shadow-sm'
-                      : 'border-gray-200 hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#009639] text-white flex items-center justify-center font-black text-sm">
-                        M
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-xs sm:text-sm text-gray-900 flex items-center gap-2">
-                          <span>Lipa na M-Pesa (Paybill {MPESA_PAYBILL} &bull; Acc {MPESA_ACCOUNT_NUMBER})</span>
-                          <span className="bg-[#009639] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                            Recommended
-                          </span>
-                        </h4>
-                        <p className="text-[11px] text-gray-500">
-                          Instant STK push prompt or scan the Paybill QR code directly.
-                        </p>
-                      </div>
-                    </div>
-                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                      paymentMethod === 'mpesa' ? 'border-[#009639] bg-[#009639]' : 'border-gray-300'
-                    }`}>
-                      {paymentMethod === 'mpesa' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                    </div>
-                  </div>
-
-                  {paymentMethod === 'mpesa' && (
-                    <div className="mt-4 pt-3 border-t border-green-200 space-y-3">
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">
-                          Confirm Phone Number for STK Push:
-                        </label>
-                        <input
-                          type="tel"
-                          value={mpesaPhone}
-                          onChange={(e) => setMpesaPhone(e.target.value)}
-                          className="w-full text-xs sm:text-sm px-4 py-2 bg-white border border-green-300 rounded-xl focus:ring-2 focus:ring-[#009639] focus:outline-none font-bold"
-                        />
-                      </div>
-                      <PaybillQrCard amount={grandTotal} compact />
-                    </div>
-                  )}
-                </div>
-
-                {/* M-Pesa Paybill / Bank Option */}
+                {/* M-Pesa Paybill (Primary Real Payment Method) */}
                 <div
                   onClick={() => setPaymentMethod('paybill')}
                   className={`p-4 rounded-2xl border cursor-pointer transition-all ${
@@ -407,15 +367,18 @@ export default function CheckoutPage() {
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-black text-xs">
+                      <div className="w-10 h-10 rounded-xl bg-[#009639] text-white flex items-center justify-center font-black text-xs">
                         PAY
                       </div>
                       <div>
-                        <h4 className="font-bold text-xs sm:text-sm text-gray-900">
-                          M-Pesa Paybill to Bank (Direct Co-op Transfer)
+                        <h4 className="font-bold text-xs sm:text-sm text-gray-900 flex items-center gap-2 flex-wrap">
+                          <span>M-Pesa Paybill ({MPESA_PAYBILL} &bull; Acc {MPESA_ACCOUNT_NUMBER})</span>
+                          <span className="bg-[#009639] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                            Recommended
+                          </span>
                         </h4>
                         <p className="text-[11px] text-gray-500">
-                          Pay directly via Paybill <strong>400200</strong> &bull; Acc: <strong>1115252</strong>
+                          Scan the Paybill QR or pay via M-Pesa Paybill <strong>{MPESA_PAYBILL}</strong> &bull; Account <strong>{MPESA_ACCOUNT_NUMBER}</strong>
                         </p>
                       </div>
                     </div>
@@ -427,54 +390,83 @@ export default function CheckoutPage() {
                   </div>
 
                   {paymentMethod === 'paybill' && (
-                    <div className="mt-4 pt-3 border-t border-green-200 text-xs space-y-3 bg-white p-3 rounded-xl border border-green-200">
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="mt-4 pt-3 border-t border-green-200 text-xs space-y-3 bg-white p-3.5 rounded-xl border border-green-200"
+                    >
                       <PaybillQrCard amount={grandTotal} compact />
-                      <p className="font-bold text-gray-800">How to pay with M-Pesa Paybill:</p>
+                      <p className="font-bold text-gray-800">How to pay via M-Pesa Paybill:</p>
                       <ol className="list-decimal list-inside space-y-1 text-gray-600">
                         <li>Go to M-Pesa &rarr; Lipa na M-Pesa &rarr; <strong>Paybill</strong></li>
                         <li>Enter Business No: <strong className="text-gray-900 font-mono">{MPESA_PAYBILL}</strong></li>
                         <li>Enter Account No: <strong className="text-gray-900 font-mono">{MPESA_ACCOUNT_NUMBER}</strong></li>
                         <li>Enter Exact Amount: <strong className="text-[#E31E24]">{formatKsh(grandTotal)}</strong></li>
-                        <li>Enter PIN and confirm. Paste the M-Pesa reference code below:</li>
+                        <li>Enter your M-Pesa PIN, then paste the M-Pesa confirmation code below:</li>
                       </ol>
-                      <input
-                        type="text"
-                        placeholder="e.g. QKM9182LA4 or RE83JX..."
-                        className="w-full text-xs uppercase px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#009639] focus:outline-none font-mono font-bold mt-1"
-                      />
+                      <div>
+                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                          M-Pesa Confirmation Code (Required) *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={mpesaCode}
+                          onChange={(e) => setMpesaCode(e.target.value.toUpperCase())}
+                          placeholder="e.g. SK49ABC123"
+                          maxLength={14}
+                          className="w-full text-xs uppercase px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#009639] focus:outline-none font-mono font-bold"
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
 
-                {/* Credit/Debit Card Option */}
+                {/* Lipa na M-Pesa STK Push Option */}
                 <div
-                  onClick={() => setPaymentMethod('card')}
+                  onClick={() => setPaymentMethod('mpesa')}
                   className={`p-4 rounded-2xl border cursor-pointer transition-all ${
-                    paymentMethod === 'card'
-                      ? 'border-[#E31E24] bg-red-50/50 shadow-sm'
+                    paymentMethod === 'mpesa'
+                      ? 'border-[#009639] bg-green-50/50 shadow-sm'
                       : 'border-gray-200 hover:bg-gray-50'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center">
-                        <FiCreditCard className="w-5 h-5" />
+                      <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-black text-sm">
+                        M
                       </div>
                       <div>
                         <h4 className="font-bold text-xs sm:text-sm text-gray-900">
-                          Credit or Debit Card (Visa / Mastercard)
+                          M-Pesa Express Prompt / USSD (*334#)
                         </h4>
                         <p className="text-[11px] text-gray-500">
-                          Secured with 3D Secure bank encryption.
+                          Launch M-Pesa prompt on your phone and confirm with your M-Pesa reference code.
                         </p>
                       </div>
                     </div>
                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                      paymentMethod === 'card' ? 'border-[#E31E24] bg-[#E31E24]' : 'border-gray-300'
+                      paymentMethod === 'mpesa' ? 'border-[#009639] bg-[#009639]' : 'border-gray-300'
                     }`}>
-                      {paymentMethod === 'card' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                      {paymentMethod === 'mpesa' && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </div>
                   </div>
+
+                  {paymentMethod === 'mpesa' && (
+                    <div onClick={(e) => e.stopPropagation()} className="mt-4 pt-3 border-t border-green-200 space-y-3">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                          Safaricom Number for M-Pesa Prompt:
+                        </label>
+                        <input
+                          type="tel"
+                          value={mpesaPhone}
+                          onChange={(e) => setMpesaPhone(e.target.value)}
+                          placeholder="0712 345 678"
+                          className="w-full text-xs sm:text-sm px-4 py-2 bg-white border border-green-300 rounded-xl focus:ring-2 focus:ring-[#009639] focus:outline-none font-bold"
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Cash on Delivery */}
@@ -611,7 +603,9 @@ export default function CheckoutPage() {
                 <span>
                   {paymentMethod === 'mpesa'
                     ? `Pay ${formatKsh(grandTotal)} with M-Pesa`
-                    : `Confirm & Place Order (${formatKsh(grandTotal)})`}
+                    : paymentMethod === 'paybill'
+                      ? `Submit Paybill Order (${formatKsh(grandTotal)})`
+                      : `Confirm Pay on Delivery (${formatKsh(grandTotal)})`}
                 </span>
               </button>
 

@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useOrder } from '@/context/OrderContext';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/context/ToastContext';
 import ReceiptModal from '@/components/ReceiptModal';
 import { formatKsh } from '@/data/products';
+import { MPESA_PAYBILL, MPESA_ACCOUNT_NUMBER } from '@/data/branches';
+import { buildOrderWhatsAppUrl, OWNER_PHONE_DISPLAY } from '@/lib/whatsapp';
 import {
   FiCheckCircle,
   FiPrinter,
@@ -15,6 +17,7 @@ import {
   FiPhone,
   FiArrowLeft,
   FiShoppingBag,
+  FiMessageCircle,
 } from 'react-icons/fi';
 
 const statusSteps = [
@@ -26,12 +29,18 @@ const statusSteps = [
 
 export default function OrderDetailPage({ params }) {
   const { id } = params;
-  const { getOrderById, updateOrderStatus } = useOrder();
+  const { getOrderById, fetchOrderById } = useOrder();
   const { addToCart } = useCart();
   const { addToast } = useToast();
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
 
   const order = getOrderById(id);
+
+  useEffect(() => {
+    if (!order && id) {
+      fetchOrderById(id);
+    }
+  }, [order, id, fetchOrderById]);
 
   if (!order) {
     return (
@@ -79,14 +88,32 @@ export default function OrderDetailPage({ params }) {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
-            Thank you for shopping fresh at <strong>{order.branch?.name || 'Quickmart'}</strong>.
-            Your order is being assembled and packed with care.
+            Thank you for shopping fresh at <strong>QUICKMATT SUPERMARKET ({order.branch?.name || 'Nairobi'})</strong>.
+            Your order has been logged for packing &amp; dispatch.
           </p>
-          {order.payment?.mpesaReceipt && (
-            <p className="text-xs font-mono font-bold bg-white/20 inline-block px-3 py-1 rounded-lg mt-2">
-              Safaricom M-Pesa Ref: {order.payment.mpesaReceipt}
-            </p>
-          )}
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            {order.payment?.mpesaReceipt && (
+              <p className="text-xs font-mono font-bold bg-white/20 inline-block px-3 py-1.5 rounded-lg">
+                M-Pesa Ref: {order.payment.mpesaReceipt} ({order.payment.status || 'Pending Verification'})
+              </p>
+            )}
+            {order.payment?.method !== 'cod' && (
+              <p className="text-xs font-mono font-bold bg-black/20 inline-block px-3 py-1.5 rounded-lg">
+                Paybill: {MPESA_PAYBILL} &bull; Acc: {MPESA_ACCOUNT_NUMBER}
+              </p>
+            )}
+          </div>
+          <div className="pt-3">
+            <a
+              href={buildOrderWhatsAppUrl(order)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-gray-950 font-black text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg transition-colors"
+            >
+              <FiMessageCircle className="w-4 h-4" />
+              <span>Send Order on WhatsApp ({OWNER_PHONE_DISPLAY}) for Instant Dispatch</span>
+            </a>
+          </div>
         </div>
 
         {/* Live Stepper Tracker */}

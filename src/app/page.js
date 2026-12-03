@@ -77,40 +77,42 @@ export default function HomePage() {
       {/* Hero Section */}
       <Hero />
 
-      {/* Quickmart Pitch Callout Banner for Supermarket Executives */}
+      {/* Express Paybill & WhatsApp Order Banner */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-        <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 rounded-2xl p-4 sm:p-5 shadow-xl text-gray-950 flex flex-col sm:flex-row items-center justify-between gap-4 border border-amber-300">
+        <div className="bg-gradient-to-r from-[#009639] via-emerald-600 to-emerald-700 rounded-2xl p-4 sm:p-5 shadow-xl text-white flex flex-col sm:flex-row items-center justify-between gap-4 border border-emerald-400/40">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-white/30 backdrop-blur-md rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
-              📊
+            <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
+              🛒
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="bg-gray-950 text-amber-300 text-[10px] font-black uppercase px-2 py-0.5 rounded">
-                  Pitch &amp; Demo Mode
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="bg-amber-400 text-gray-950 text-[10px] font-black uppercase px-2 py-0.5 rounded">
+                  Live Store Open
                 </span>
                 <p className="font-extrabold text-sm sm:text-base">
-                  Presenting this to Quickmart Supermarket Management?
+                  Order Fresh Groceries &amp; Pay via Paybill 400200 (Acc: 1115252)
                 </p>
               </div>
-              <p className="text-xs text-gray-900/80 mt-0.5">
-                Explore our full Executive Pitch Deck, ROI analysis, multi-branch order dispatch, and Store Manager Admin portal.
+              <p className="text-xs text-white/90 mt-0.5">
+                Fast 45-minute delivery across Nairobi &amp; Kenya, or message us directly on WhatsApp for custom grocery lists.
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0 w-full sm:w-auto">
-            <Link
-              href="/pitch"
-              className="flex-1 sm:flex-none text-center bg-gray-950 hover:bg-gray-900 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition-colors flex items-center justify-center gap-1.5"
+            <a
+              href="https://wa.me/254799014136?text=Hello%20QUICKMATT%20SUPERMARKET%2C%20I%20would%20like%20to%20place%20a%20grocery%20order."
+              target="_blank"
+              rel="noreferrer"
+              className="flex-1 sm:flex-none text-center bg-white hover:bg-gray-100 text-emerald-800 font-black text-xs px-4 py-2.5 rounded-xl shadow transition-colors flex items-center justify-center gap-1.5"
             >
-              <FiTrendingUp className="w-3.5 h-3.5 text-amber-400" />
-              <span>Executive Pitch Deck</span>
-            </Link>
+              <FiSmartphone className="w-3.5 h-3.5" />
+              <span>Order on WhatsApp</span>
+            </a>
             <Link
-              href="/admin"
-              className="flex-1 sm:flex-none text-center bg-white/90 hover:bg-white text-gray-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow transition-colors"
+              href="/products"
+              className="flex-1 sm:flex-none text-center bg-gray-950 hover:bg-gray-900 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow transition-colors"
             >
-              <span>Manager Portal</span>
+              <span>Browse Aisles</span>
             </Link>
           </div>
         </div>

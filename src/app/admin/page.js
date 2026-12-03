@@ -34,7 +34,7 @@ const ADMIN_USER = 'Reuben@2026';
 const ADMIN_PASS = 'Matoke@v799';
 
 export default function AdminDashboardPage() {
-  const { orders, updateOrderStatus, createOrder } = useOrder();
+  const { orders, updateOrderStatus, fetchAdminOrders } = useOrder();
   const { selectedBranch } = useBranch();
   const { addToast } = useToast();
   const { user } = useAuth();
@@ -155,44 +155,27 @@ export default function AdminDashboardPage() {
     fetchProducts();
   }, [fetchProducts]);
 
+  const [ordersSource, setOrdersSource] = useState('local');
+  const [showAllBranches, setShowAllBranches] = useState(true);
+
+  const loadOrders = useCallback(async () => {
+    if (!adminToken) return;
+    const res = await fetchAdminOrders(adminToken);
+    if (res?.source) setOrdersSource(res.source);
+  }, [adminToken, fetchAdminOrders]);
+
+  useEffect(() => {
+    if (isAuthenticated && adminToken) {
+      loadOrders();
+    }
+  }, [isAuthenticated, adminToken, loadOrders]);
+
   // ── KPI Metrics ───────────────────────────────────────────────────────
-  const branchOrders = orders.filter((o) => o.branch?.id === selectedBranch.id || !o.branch);
+  const branchOrders = showAllBranches
+    ? orders
+    : orders.filter((o) => o.branch?.id === selectedBranch.id || !o.branch);
   const totalRevenueKsh = branchOrders.reduce((sum, o) => sum + (o.total || 0), 0);
   const pendingCount = branchOrders.filter((o) => o.status !== 'delivered').length;
-
-  // ── Simulate Order ────────────────────────────────────────────────────
-  const handleSimulateIncomingOrder = () => {
-    const randomProduct = productsList.length > 0 ? productsList[Math.floor(Math.random() * productsList.length)] : null;
-    const newOrder = createOrder({
-      branch: selectedBranch,
-      fulfillmentMode: 'delivery',
-      deliveryAddress: {
-        fullName: 'Jane Atieno',
-        phone: '0733987654',
-        street: 'Lenana Road, Hurlingham',
-        building: 'Greenhouse Suites Apt 2',
-        city: 'Nairobi',
-      },
-      payment: {
-        method: 'mpesa',
-        mpesaReceipt: 'QKM' + Math.random().toString(36).substring(2, 8).toUpperCase(),
-        status: 'Paid',
-        phone: '0733987654',
-      },
-      items: randomProduct ? [{
-        id: randomProduct.id,
-        name: randomProduct.name,
-        price: randomProduct.price,
-        quantity: 2,
-        unit: randomProduct.unit,
-        image: randomProduct.image,
-      }] : [],
-      subtotal: randomProduct ? randomProduct.price * 2 : 500,
-      deliveryFee: 150,
-      total: (randomProduct ? randomProduct.price * 2 : 500) + 150,
-    });
-    addToast(`Incoming delivery order #${newOrder.id} simulated!`, 'success');
-  };
 
   // ── Create Product ────────────────────────────────────────────────────
   const handleCreateProduct = async (e) => {
@@ -489,11 +472,14 @@ export default function AdminDashboardPage() {
               <span>Add New Product</span>
             </button>
             <button
-              onClick={handleSimulateIncomingOrder}
+              onClick={() => {
+                loadOrders();
+                addToast('Orders refreshed from server', 'info');
+              }}
               className="bg-[#E31E24] hover:bg-[#c41a1f] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition-colors"
             >
-              <FiPlus />
-              <span>Simulate Customer Order</span>
+              <FiRefreshCw />
+              <span>Refresh Live Orders</span>
             </button>
           </div>
         </div>
@@ -547,12 +533,27 @@ export default function AdminDashboardPage() {
         ══════════════════════════════════════════════════════════════ */}
         {activeTab === 'orders' && (
           <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 space-y-4">
-            <h3 className="font-black text-sm uppercase tracking-wider text-gray-700">
-              Live Picking, Packing &amp; Dispatch Board
-            </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="font-black text-sm uppercase tracking-wider text-gray-700">
+                  Live Customer Orders &amp; Dispatch Board
+                </h3>
+                <p className="text-[11px] text-gray-500 mt-0.5">
+                  Orders storage: <strong className="uppercase">{ordersSource}</strong>
+                  {ordersSource !== 'mongodb' && ' (Configure MONGODB_URI in environment variables for permanent cloud storage)'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAllBranches((v) => !v)}
+                className="text-xs font-bold px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700"
+              >
+                {showAllBranches ? 'Showing: All Branches' : `Showing: ${selectedBranch.name}`}
+              </button>
+            </div>
             <div className="divide-y divide-gray-100">
               {branchOrders.length === 0 ? (
-                <div className="py-12 text-center text-gray-500 text-sm">No orders in queue for this branch.</div>
+                <div className="py-12 text-center text-gray-500 text-sm">No customer orders received yet.</div>
               ) : (
                 branchOrders.map((order) => (
                   <div key={order.id} className="py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -560,14 +561,22 @@ export default function AdminDashboardPage() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-gray-900 text-sm">{order.id}</span>
                         <span className="text-xs bg-gray-100 text-gray-700 font-bold px-2 py-0.5 rounded-full">
-                          {order.fulfillmentMode === 'delivery' ? 'Quickmart Rider Delivery' : 'Click & Collect'}
+                          {order.fulfillmentMode === 'delivery' ? 'Rider Delivery' : 'Click & Collect'}
                         </span>
-                        <span className="text-xs text-[#009639] font-bold bg-green-50 px-2 py-0.5 rounded-full">
-                          Paid via M-Pesa
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                          order.payment?.status === 'Paid'
+                            ? 'text-[#009639] bg-green-50'
+                            : order.payment?.method === 'cod'
+                              ? 'text-amber-800 bg-amber-50'
+                              : 'text-orange-800 bg-orange-100'
+                        }`}>
+                          {order.payment?.mpesaReceipt
+                            ? `Ref: ${order.payment.mpesaReceipt} (${order.payment.status || 'Pending Verification'})`
+                            : order.payment?.status || 'Pay on Delivery'}
                         </span>
                       </div>
                       <p className="text-xs text-gray-500">
-                        {order.deliveryAddress?.fullName || 'Walk-in Customer'} • {order.deliveryAddress?.phone || '0700000000'} • {order.deliveryAddress?.street || 'Branch pickup'}
+                        {order.deliveryAddress?.fullName || 'Walk-in Customer'} • {order.deliveryAddress?.phone || 'N/A'} • {order.deliveryAddress?.street || 'Branch pickup'}
                       </p>
                       <div className="flex flex-wrap gap-1 text-[11px] pt-1">
                         {order.items?.map((it, i) => (
@@ -578,12 +587,23 @@ export default function AdminDashboardPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 self-start md:self-auto">
+                    <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
                       <span className="font-black text-sm text-gray-900 mr-2">{formatKsh(order.total)}</span>
+                      {order.payment?.status === 'Pending Verification' && (
+                        <button
+                          onClick={() => {
+                            updateOrderStatus(order.id, null, 'M-Pesa Paybill payment verified by Admin', adminToken, 'Paid');
+                            addToast(`M-Pesa payment verified for ${order.id}`, 'success');
+                          }}
+                          className="bg-[#009639] hover:bg-[#007a2e] text-white font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"
+                        >
+                          Verify M-Pesa Paid
+                        </button>
+                      )}
                       {order.status === 'received' && (
                         <button
                           onClick={() => {
-                            updateOrderStatus(order.id, 'packing', 'Packing items at Deli & Butchery');
+                            updateOrderStatus(order.id, 'packing', 'Packing items at store', adminToken);
                             addToast(`Order ${order.id} moved to Packing`, 'info');
                           }}
                           className="bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"
@@ -594,7 +614,7 @@ export default function AdminDashboardPage() {
                       {order.status === 'packing' && (
                         <button
                           onClick={() => {
-                            updateOrderStatus(order.id, 'out_for_delivery', 'Rider dispatched');
+                            updateOrderStatus(order.id, 'out_for_delivery', 'Rider dispatched', adminToken);
                             addToast(`Order ${order.id} dispatched with rider!`, 'success');
                           }}
                           className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"
@@ -605,7 +625,7 @@ export default function AdminDashboardPage() {
                       {order.status === 'out_for_delivery' && (
                         <button
                           onClick={() => {
-                            updateOrderStatus(order.id, 'delivered', 'Handed over successfully');
+                            updateOrderStatus(order.id, 'delivered', 'Handed over successfully', adminToken, 'Paid');
                             addToast(`Order ${order.id} marked as Delivered!`, 'success');
                           }}
                           className="bg-[#E31E24] hover:bg-[#c41a1f] text-white font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"

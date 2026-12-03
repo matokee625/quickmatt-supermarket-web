@@ -67,9 +67,9 @@ export default function MpesaModal({
   accountNumber = MPESA_ACCOUNT_NUMBER,
   onSuccess,
 }) {
-  const [step, setStep] = useState('prompt'); // 'prompt' | 'pin' | 'processing' | 'confirmed'
-  const [pin, setPin] = useState('');
-  const [pinError, setPinError] = useState('');
+  const [step, setStep] = useState('prompt'); // 'prompt' | 'verify_code' | 'processing' | 'confirmed'
+  const [mpesaCodeInput, setMpesaCodeInput] = useState('');
+  const [codeError, setCodeError] = useState('');
   const [countdown, setCountdown] = useState(60);
   const [receiptCode, setReceiptCode] = useState('');
   const [isCallingApi, setIsCallingApi] = useState(false);
@@ -97,10 +97,10 @@ export default function MpesaModal({
   useEffect(() => {
     if (isOpen) {
       setStep('prompt');
-      setPin('');
-      setPinError('');
+      setMpesaCodeInput('');
+      setCodeError('');
       setCountdown(60);
-      setReceiptCode('QKM' + Math.random().toString(36).substring(2, 8).toUpperCase());
+      setReceiptCode('');
 
       playSafaricomChime();
       triggerPhoneVibrate();
@@ -183,12 +183,14 @@ export default function MpesaModal({
 
   if (!isOpen) return null;
 
-  const handlePinSubmit = (e) => {
+  const handleCodeSubmit = (e) => {
     e.preventDefault();
-    if (pin.length !== 4) {
-      setPinError('Please enter your 4-digit M-Pesa PIN');
+    const cleaned = mpesaCodeInput.trim().toUpperCase();
+    if (!/^[A-Z0-9]{8,12}$/.test(cleaned)) {
+      setCodeError('Enter a valid M-Pesa confirmation code (8–12 letters/digits, e.g. SK49ABC123)');
       return;
     }
+    setReceiptCode(cleaned);
     setStep('processing');
     setTimeout(() => {
       setStep('confirmed');
@@ -198,14 +200,15 @@ export default function MpesaModal({
       setTimeout(() => {
         if (onSuccess) {
           onSuccess({
-            receiptNumber: receiptCode,
+            receiptNumber: cleaned,
+            verified: false,
             phone,
             amount,
             timestamp: new Date().toISOString(),
           });
         }
-      }, 1800);
-    }, 1500);
+      }, 1200);
+    }, 900);
   };
 
   return (
@@ -403,11 +406,11 @@ export default function MpesaModal({
 
                 <button
                   type="button"
-                  onClick={() => setStep('pin')}
-                  className="w-full flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-xl text-xs transition-colors"
+                  onClick={() => setStep('verify_code')}
+                  className="w-full flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors"
                 >
-                  <FiLock className="w-3.5 h-3.5" />
-                  <span>Or Enter PIN On Screen (Demo Mode)</span>
+                  <FiCheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>I Have Paid — Enter M-Pesa Code</span>
                 </button>
               </div>
 
@@ -424,41 +427,37 @@ export default function MpesaModal({
             </div>
           )}
 
-          {step === 'pin' && (
-            <form onSubmit={handlePinSubmit} className="space-y-4">
+          {step === 'verify_code' && (
+            <form onSubmit={handleCodeSubmit} className="space-y-4">
               <div className="text-center space-y-1">
                 <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center mx-auto text-[#009639] mb-1">
-                  <FiLock className="w-6 h-6" />
+                  <FiCheckCircle className="w-6 h-6" />
                 </div>
-                <h4 className="font-black text-gray-900 text-base">Enter M-Pesa PIN</h4>
+                <h4 className="font-black text-gray-900 text-base">Enter M-Pesa Confirmation Code</h4>
                 <p className="text-xs text-gray-500">
-                  Authorizing payment of <strong>{formatKsh(amount)}</strong> to Quickmart
+                  After paying <strong>{formatKsh(amount)}</strong> to Paybill <strong>{paybillNumber}</strong> (Acc <strong>{accountNumber}</strong>), enter the code from your Safaricom SMS.
                 </p>
               </div>
 
               <div className="space-y-2">
                 <input
-                  type="password"
-                  maxLength={4}
+                  type="text"
+                  maxLength={14}
                   autoFocus
-                  inputMode="numeric"
-                  value={pin}
+                  value={mpesaCodeInput}
                   onChange={(e) => {
-                    setPin(e.target.value.replace(/\D/g, ''));
-                    setPinError('');
+                    setMpesaCodeInput(e.target.value.toUpperCase());
+                    setCodeError('');
                   }}
-                  placeholder="••••"
-                  className="w-full text-center tracking-[1.5em] text-2xl font-bold py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:border-[#009639] focus:outline-none"
+                  placeholder="e.g. SK49ABC123"
+                  className="w-full text-center tracking-widest uppercase text-lg font-mono font-bold py-3 bg-gray-50 border-2 border-gray-200 rounded-xl focus:border-[#009639] focus:outline-none"
                 />
-                {pinError && (
+                {codeError && (
                   <p className="text-xs text-rose-600 flex items-center justify-center gap-1 font-bold">
                     <FiAlertCircle className="w-3.5 h-3.5" />
-                    <span>{pinError}</span>
+                    <span>{codeError}</span>
                   </p>
                 )}
-                <p className="text-[11px] text-gray-400 text-center">
-                  (Type any 4 digits, e.g. 1234, to simulate instant verification)
-                </p>
               </div>
 
               <div className="flex gap-2.5">
@@ -473,7 +472,7 @@ export default function MpesaModal({
                   type="submit"
                   className="flex-1 py-3 px-4 rounded-xl bg-[#009639] hover:bg-[#008231] text-white font-black text-xs shadow-md"
                 >
-                  Confirm PIN
+                  Submit Order
                 </button>
               </div>
             </form>

@@ -58,7 +58,7 @@ export default function ReceiptModal({ isOpen, onClose, order }) {
             <p className="text-[10px] text-gray-500">{branchName}</p>
             <p className="text-[10px] text-gray-600 font-bold">Paybill: 400200 | Account: 1115252</p>
             <p className="text-[10px] text-gray-500">VAT PIN: P051892301A | KRA ETR VERIFIED</p>
-            <p className="text-[10px] text-gray-500">Tel: +254 709 123 000 | info@quickmart.co.ke</p>
+            <p className="text-[10px] text-gray-500">Tel / WhatsApp: +254 799 014 136</p>
           </div>
 
           {/* Meta Details */}

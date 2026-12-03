@@ -4,91 +4,26 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 
 const OrderContext = createContext();
 
-const ORDERS_STORAGE_KEY = 'quickmart_placed_orders_v2';
-const LOYALTY_POINTS_KEY = 'quickmart_loyalty_points';
-
-const initialDemoOrders = [
-  {
-    id: 'QKM-78291',
-    createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-    status: 'out_for_delivery', // 'received' | 'packing' | 'out_for_delivery' | 'delivered'
-    statusText: 'Rider is on the way with your groceries',
-    estimatedTime: '15 - 20 mins',
-    branch: {
-      id: 'kilimani',
-      name: 'Quickmart Kilimani',
-      phone: '+254 709 123 001',
-    },
-    fulfillmentMode: 'delivery',
-    deliveryAddress: {
-      fullName: 'Grace Wanjiku',
-      phone: '0712345678',
-      street: 'Rose Avenue, Kilimani',
-      building: 'Silver Oak Apartments, Apt 4B',
-      city: 'Nairobi',
-    },
-    payment: {
-      method: 'mpesa',
-      mpesaReceipt: 'QKM9182LA4',
-      status: 'Paid',
-      phone: '0712345678',
-    },
-    items: [
-      {
-        id: 9,
-        name: 'Brookside Fresh Milk 500ml',
-        price: 65,
-        quantity: 2,
-        unit: '500 ml pouch',
-        image: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=600&auto=format&fit=crop',
-      },
-      {
-        id: 21,
-        name: 'Quickmart Crusty White Sandwich Bread',
-        price: 90,
-        quantity: 1,
-        unit: '800 g loaf',
-        image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop',
-      },
-      {
-        id: 11,
-        name: 'Farm Fresh Grade A Eggs (Tray of 30)',
-        price: 430,
-        quantity: 1,
-        unit: 'Tray of 30 eggs',
-        image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=600&auto=format&fit=crop',
-      },
-    ],
-    subtotal: 650,
-    deliveryFee: 150,
-    discount: 0,
-    total: 800,
-    earnedPoints: 8,
-    rider: {
-      name: 'REUBEN MATOKE',
-      phone: '+254799014136',
-      vehicle: 'Motorbike KMD 432B',
-    },
-  },
-];
+const ORDERS_STORAGE_KEY = 'quickmatt_placed_orders_v3';
+const LOYALTY_POINTS_KEY = 'quickmatt_loyalty_points';
 
 export function OrderProvider({ children }) {
   const [orders, setOrders] = useState([]);
-  const [loyaltyPoints, setLoyaltyPoints] = useState(140); // Initial welcome points
+  const [loyaltyPoints, setLoyaltyPoints] = useState(0);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
         const storedOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
-        setOrders(storedOrders ? JSON.parse(storedOrders) : initialDemoOrders);
+        setOrders(storedOrders ? JSON.parse(storedOrders) : []);
 
         const storedPoints = localStorage.getItem(LOYALTY_POINTS_KEY);
         if (storedPoints !== null) {
           setLoyaltyPoints(Number(storedPoints));
         }
       } catch {
-        setOrders(initialDemoOrders);
+        setOrders([]);
       }
       setIsHydrated(true);
     }
@@ -105,39 +40,52 @@ export function OrderProvider({ children }) {
     }
   }, [orders, loyaltyPoints, isHydrated]);
 
-  const createOrder = useCallback(
-    (orderData) => {
-      const orderId = `QKM-${Math.floor(10000 + Math.random() * 90000)}`;
-      const newOrder = {
-        id: orderId,
-        createdAt: new Date().toISOString(),
-        status: 'received',
-        statusText: 'Order received at Quickmart branch and confirmed by system',
-        estimatedTime: '30 - 45 mins',
-        rider: {
-          name: 'REUBEN MATOKE',
-          phone: '+254799014136',
-          vehicle: 'Express Dispatch KME 789A',
-        },
-        ...orderData,
-      };
+  const createOrder = useCallback(async (orderData) => {
+    const fallbackId = `QKM-${Math.floor(10000 + Math.random() * 90000)}`;
+    const localPayload = {
+      id: fallbackId,
+      createdAt: new Date().toISOString(),
+      status: 'received',
+      statusText:
+        orderData.payment?.method === 'cod'
+          ? 'Order received — Pay on Delivery selected'
+          : `Order received — M-Pesa Ref ${orderData.payment?.mpesaReceipt || ''} awaiting verification`,
+      estimatedTime: '30 - 45 mins',
+      rider: {
+        name: 'REUBEN MATOKE',
+        phone: '+254799014136',
+        vehicle: 'Express Dispatch KME 789A',
+      },
+      ...orderData,
+    };
 
-      setOrders((prev) => [newOrder, ...prev]);
+    let savedOrder = localPayload;
 
-      // Add earned loyalty points
-      if (orderData.earnedPoints) {
-        setLoyaltyPoints((prev) => prev + orderData.earnedPoints);
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(localPayload),
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.order) {
+        savedOrder = data.order;
       }
+    } catch {
+      // Keep local order if network is offline
+    }
 
-      // Deduct used loyalty points if applied
-      if (orderData.redeemedPoints) {
-        setLoyaltyPoints((prev) => Math.max(0, prev - orderData.redeemedPoints));
-      }
+    setOrders((prev) => [savedOrder, ...prev.filter((o) => o.id !== savedOrder.id)]);
 
-      return newOrder;
-    },
-    []
-  );
+    if (orderData.earnedPoints) {
+      setLoyaltyPoints((prev) => prev + orderData.earnedPoints);
+    }
+    if (orderData.redeemedPoints) {
+      setLoyaltyPoints((prev) => Math.max(0, prev - orderData.redeemedPoints));
+    }
+
+    return savedOrder;
+  }, []);
 
   const getOrderById = useCallback(
     (id) => {
@@ -146,10 +94,86 @@ export function OrderProvider({ children }) {
     [orders]
   );
 
-  const updateOrderStatus = useCallback((orderId, status, statusText) => {
+  const fetchOrderById = useCallback(async (id) => {
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(id)}`);
+      const data = await res.json();
+      if (res.ok && data.success && data.order) {
+        setOrders((prev) => {
+          const exists = prev.some((o) => o.id === data.order.id);
+          return exists
+            ? prev.map((o) => (o.id === data.order.id ? data.order : o))
+            : [data.order, ...prev];
+        });
+        return data.order;
+      }
+    } catch {
+      // Ignore network errors
+    }
+    return null;
+  }, []);
+
+  const fetchAdminOrders = useCallback(async (adminToken) => {
+    if (!adminToken) return { orders: [], source: 'local' };
+    try {
+      const res = await fetch('/api/orders', {
+        headers: { 'x-admin-token': adminToken },
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const remoteOrders = data.orders || [];
+        setOrders((prev) => {
+          const byId = new Map(prev.map((o) => [o.id, o]));
+          for (const ro of remoteOrders) {
+            byId.set(ro.id, ro);
+          }
+          return Array.from(byId.values()).sort(
+            (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+          );
+        });
+        return { orders: remoteOrders, source: data.source || 'memory' };
+      }
+    } catch {
+      // Ignore network errors
+    }
+    return { orders: [], source: 'local' };
+  }, []);
+
+  const updateOrderStatus = useCallback(async (orderId, status, statusText, adminToken, paymentStatus) => {
     setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status, statusText: statusText || o.statusText } : o))
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              ...(status ? { status } : {}),
+              ...(statusText ? { statusText } : {}),
+              ...(paymentStatus
+                ? {
+                    payment: {
+                      ...o.payment,
+                      status: paymentStatus,
+                    },
+                  }
+                : {}),
+            }
+          : o
+      )
     );
+
+    if (adminToken) {
+      try {
+        await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-token': adminToken,
+          },
+          body: JSON.stringify({ status, statusText, paymentStatus }),
+        });
+      } catch {
+        // Ignore network errors
+      }
+    }
   }, []);
 
   return (
@@ -159,6 +183,8 @@ export function OrderProvider({ children }) {
         loyaltyPoints,
         createOrder,
         getOrderById,
+        fetchOrderById,
+        fetchAdminOrders,
         updateOrderStatus,
       }}
     >
@@ -174,4 +200,3 @@ export function useOrder() {
   }
   return context;
 }
-

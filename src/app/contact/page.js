@@ -63,8 +63,10 @@ export default function ContactPage() {
                   <FiPhone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-gray-900">Toll-Free Customer Line</h3>
-                  <p className="text-xs text-[#E31E24] font-bold">+254 709 123 000</p>
+                  <h3 className="font-bold text-sm text-gray-900">Direct Phone &amp; WhatsApp Orders</h3>
+                  <a href="tel:+254799014136" className="text-xs text-[#E31E24] font-bold hover:underline">
+                    +254 799 014 136
+                  </a>
                 </div>
               </div>
               <p className="text-[11px] text-gray-500 pl-13">
@@ -78,8 +80,15 @@ export default function ContactPage() {
                   <FiMail className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-gray-900">Email Customer Service</h3>
-                  <p className="text-xs text-[#E31E24] font-bold">customercare@quickmart.co.ke</p>
+                  <h3 className="font-bold text-sm text-gray-900">WhatsApp Customer Support</h3>
+                  <a
+                    href="https://wa.me/254799014136"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-[#009639] font-bold hover:underline"
+                  >
+                    Chat on WhatsApp (+254 799 014 136)
+                  </a>
                 </div>
               </div>
               <p className="text-[11px] text-gray-500 pl-13">
@@ -124,23 +133,35 @@ export default function ContactPage() {
               </div>
 
               {submitted ? (
-                <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-center space-y-3">
-                  <div className="w-12 h-12 bg-red-100 text-[#E31E24] rounded-full flex items-center justify-center mx-auto">
+                <div className="bg-green-50 border border-green-200 rounded-2xl p-6 text-center space-y-3">
+                  <div className="w-12 h-12 bg-green-100 text-[#009639] rounded-full flex items-center justify-center mx-auto">
                     <FiCheckCircle className="w-6 h-6" />
                   </div>
-                  <h4 className="font-black text-gray-900 text-base">Message Sent Successfully!</h4>
+                  <h4 className="font-black text-gray-900 text-base">Inquiry Ready to Send!</h4>
                   <p className="text-xs text-gray-700">
-                    Thank you, {formData.name}. Our customer care team has received your inquiry regarding {formData.branch}.
+                    Thank you, {formData.name}. Tap below to send your message directly to our WhatsApp desk (+254 799 014 136) for immediate response.
                   </p>
-                  <button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormData({ name: '', phone: '', email: '', branch: 'Quickmart Kilimani', message: '' });
-                    }}
-                    className="text-xs font-bold text-[#E31E24] hover:underline pt-2 inline-block"
-                  >
-                    Send another message
-                  </button>
+                  <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <a
+                      href={`https://wa.me/254799014136?text=${encodeURIComponent(
+                        `Hello QUICKMATT SUPERMARKET (${formData.branch}),\nName: ${formData.name}\nPhone: ${formData.phone}\nMessage: ${formData.message}`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebe5d] text-gray-950 font-black text-xs px-5 py-2.5 rounded-xl shadow"
+                    >
+                      Send via WhatsApp (+254 799 014 136)
+                    </a>
+                    <button
+                      onClick={() => {
+                        setSubmitted(false);
+                        setFormData({ name: '', phone: '', email: '', branch: 'Quickmart Kilimani', message: '' });
+                      }}
+                      className="text-xs font-bold text-[#E31E24] hover:underline"
+                    >
+                      Edit / Send another
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
