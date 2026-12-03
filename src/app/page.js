@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Hero from '@/components/Hero';
 import ProductCard from '@/components/ProductCard';
 import CategoryCard from '@/components/CategoryCard';
+import PaybillQrCard from '@/components/PaybillQrCard';
 import { categories, getFeaturedProducts, getDealsProducts, formatKsh } from '@/data/products';
 import { weeklyDeals } from '@/data/deals';
 import { useBranch } from '@/context/BranchContext';
@@ -112,6 +113,13 @@ export default function HomePage() {
               <span>Manager Portal</span>
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Lipa na M-Pesa Paybill QR Code Banner */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-green-200 shadow-sm">
+          <PaybillQrCard />
         </div>
       </section>
 

@@ -38,7 +38,8 @@ export async function POST(request) {
       phone,
       amount,
       orderId,
-      branchTill,
+      paybillNumber,
+      accountNumber,
       consumerKey: customKey,
       consumerSecret: customSecret,
       passkey: customPasskey,
@@ -109,9 +110,9 @@ export async function POST(request) {
             PartyA: formattedPhone,
             PartyB: shortcode,
             PhoneNumber: formattedPhone,
-            CallBackURL: 'https://quickmart.co.ke/api/mpesa/callback',
-            AccountReference: 'Quickmart',
-            TransactionDesc: `Quickmart Order ${orderId || 'Online'}`,
+            CallBackURL: 'https://matokes-supermarket.vercel.app/api/mpesa/callback',
+            AccountReference: accountNumber || '1115252',
+            TransactionDesc: `QUICKMATT SUPERMARKET Order ${orderId || 'Online'}`,
           };
 
           const stkRes = await fetch(
@@ -153,7 +154,8 @@ export async function POST(request) {
       amount: Number(amount),
       phone: formattedPhone,
       orderId: orderId || `QKM-${Date.now().toString().slice(-5)}`,
-      tillNumber: branchTill || '829103',
+      paybillNumber: paybillNumber || '400200',
+      accountNumber: accountNumber || '1115252',
       timestamp: new Date().toISOString(),
       status: 'PENDING',
       liveDarajaInitiated,
@@ -168,7 +170,7 @@ export async function POST(request) {
       CheckoutRequestID: checkoutRequestId,
       CustomerMessage: `An M-Pesa STK push prompt of KSh ${Number(
         amount
-      ).toLocaleString()} has been dispatched to ${formattedPhone}. Please check your phone to enter your M-Pesa PIN for Quickmart Supermarket.`,
+      ).toLocaleString()} has been dispatched to ${formattedPhone}. Please check your phone to enter your M-Pesa PIN for QUICKMATT SUPERMARKET (Paybill ${paybillNumber || '400200'}, Acc ${accountNumber || '1115252'}).`,
       simulatedReceipt: receiptNumber,
       phone: formattedPhone,
     });

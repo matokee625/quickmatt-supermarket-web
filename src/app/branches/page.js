@@ -179,7 +179,7 @@ export default function BranchesPage() {
                       </a>
                     </p>
                     <p className="text-[11px] text-[#E31E24] font-mono font-bold">
-                      Till: {branch.tillNumber}
+                      Paybill: {branch.paybillNumber || '400200'} &bull; Acc: {branch.accountNumber || '1115252'}
                     </p>
                   </div>
 

@@ -7,6 +7,7 @@ import { useBranch } from '@/context/BranchContext';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
 import { formatKsh, categories } from '@/data/products';
+import { MPESA_PAYBILL, MPESA_ACCOUNT_NUMBER } from '@/data/branches';
 import EditableField from '@/components/EditableField';
 import {
   FiBox,
@@ -370,7 +371,7 @@ export default function AdminDashboardPage() {
             <FiShield className="w-8 h-8" />
           </div>
           <h2 className="text-2xl font-black text-gray-950 tracking-tight">
-            MATOKE&apos;S SUPERMARKET
+            QUICKMATT SUPERMARKET
           </h2>
           <p className="mt-1 text-xs uppercase tracking-widest text-red-600 font-bold">
             Authorized Personnel &amp; Owner Portal
@@ -450,7 +451,7 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl font-black text-gray-950">MATOKE&apos;S SUPERMARKET Portal</h1>
+                <h1 className="text-2xl font-black text-gray-950">QUICKMATT SUPERMARKET Portal</h1>
                 <span className="text-xs bg-red-100 text-[#E31E24] font-bold px-2.5 py-0.5 rounded-full">
                   LIVE DISPATCH
                 </span>
@@ -466,7 +467,7 @@ export default function AdminDashboardPage() {
               <p className="text-xs text-gray-500 flex items-center gap-2 mt-1">
                 <FiMapPin className="text-[#E31E24]" />
                 <span className="font-semibold text-gray-800">{selectedBranch.name}</span>
-                <span>• Till: <strong className="text-gray-800">{selectedBranch.tillNumber}</strong></span>
+                <span>• Paybill: <strong className="text-gray-800 font-mono">{MPESA_PAYBILL}</strong> • Acc: <strong className="text-gray-800 font-mono">{MPESA_ACCOUNT_NUMBER}</strong></span>
               </p>
             </div>
           </div>
@@ -788,7 +789,7 @@ export default function AdminDashboardPage() {
                     <th className="p-3">Order ID</th>
                     <th className="p-3">Payer Phone</th>
                     <th className="p-3">Amount</th>
-                    <th className="p-3">Branch Till</th>
+                    <th className="p-3">Paybill / Acc</th>
                     <th className="p-3">Status</th>
                   </tr>
                 </thead>
@@ -799,7 +800,7 @@ export default function AdminDashboardPage() {
                       <td className="p-3 font-sans font-semibold">{o.id}</td>
                       <td className="p-3">{o.payment?.phone || o.deliveryAddress?.phone || '0712345678'}</td>
                       <td className="p-3 font-sans font-bold">{formatKsh(o.total)}</td>
-                      <td className="p-3 font-sans">{selectedBranch.tillNumber}</td>
+                      <td className="p-3 font-mono">{MPESA_PAYBILL} / {MPESA_ACCOUNT_NUMBER}</td>
                       <td className="p-3 font-sans">
                         <span className="bg-[#009639]/15 text-[#009639] text-[10px] font-bold px-2 py-0.5 rounded-full">
                           Confirmed (ETR Synced)

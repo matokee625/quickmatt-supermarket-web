@@ -14,6 +14,8 @@ import {
   FiInfo,
 } from 'react-icons/fi';
 import { formatKsh } from '@/data/products';
+import { MPESA_PAYBILL, MPESA_ACCOUNT_NUMBER } from '@/data/branches';
+import PaybillQrCard from '@/components/PaybillQrCard';
 
 // Play Safaricom STK Push Chime using Web Audio API
 function playSafaricomChime() {
@@ -61,7 +63,8 @@ export default function MpesaModal({
   amount,
   phone,
   orderId,
-  tillNumber = '829103',
+  paybillNumber = MPESA_PAYBILL,
+  accountNumber = MPESA_ACCOUNT_NUMBER,
   onSuccess,
 }) {
   const [step, setStep] = useState('prompt'); // 'prompt' | 'pin' | 'processing' | 'confirmed'
@@ -135,7 +138,8 @@ export default function MpesaModal({
           phone,
           amount,
           orderId,
-          branchTill: tillNumber,
+          paybillNumber,
+          accountNumber,
           ...keys,
         }),
       });
@@ -287,12 +291,12 @@ export default function MpesaModal({
               </div>
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <label className="block text-[10px] font-bold text-gray-700">Shortcode / Till:</label>
+                  <label className="block text-[10px] font-bold text-gray-700">Paybill / Shortcode:</label>
                   <input
                     type="text"
                     value={shortcode}
                     onChange={(e) => setShortcode(e.target.value)}
-                    placeholder="174379 or Till"
+                    placeholder="174379 or Paybill"
                     className="w-full text-xs p-2 bg-white border border-gray-300 rounded-lg font-mono"
                   />
                 </div>
@@ -363,14 +367,21 @@ export default function MpesaModal({
                   Pay {formatKsh(amount)}
                 </h4>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  To: <strong>QUICKMART SUPERMARKET TILL {tillNumber}</strong>
+                  To: <strong>QUICKMATT SUPERMARKET</strong> &bull; Paybill <strong className="font-mono text-gray-800">{paybillNumber}</strong> &bull; Acc <strong className="font-mono text-gray-800">{accountNumber}</strong>
                 </p>
               </div>
+
+              <PaybillQrCard
+                amount={amount}
+                paybillNumber={paybillNumber}
+                accountNumber={accountNumber}
+                compact
+              />
 
               {/* Hand Phone Action 1: Direct M-Pesa SIM USSD Trigger */}
               <div className="space-y-2.5 pt-1">
                 <a
-                  href={`tel:*334*1*${tillNumber}*${amount}%23`}
+                  href="tel:*334%23"
                   onClick={() => {
                     playSafaricomChime();
                     triggerPhoneVibrate();
@@ -474,7 +485,7 @@ export default function MpesaModal({
               <div>
                 <h4 className="font-black text-gray-900 text-sm">Contacting Safaricom Daraja...</h4>
                 <p className="text-xs text-gray-500 mt-1">
-                  Reconciling payment of {formatKsh(amount)} with Quickmart Supermarket Till {tillNumber}
+                  Reconciling payment of {formatKsh(amount)} with QUICKMATT SUPERMARKET Paybill {paybillNumber} (Acc {accountNumber})
                 </p>
               </div>
             </div>
@@ -501,7 +512,7 @@ export default function MpesaModal({
               {/* Safaricom SMS Notification Preview */}
               <div className="bg-gray-900 text-green-400 p-3.5 rounded-2xl text-left font-mono text-[11px] leading-relaxed border border-gray-800 shadow-md">
                 <p className="text-gray-400 text-[10px] mb-1 font-sans">Safaricom Confirmation SMS:</p>
-                &quot;{receiptCode} Confirmed. Ksh {Number(amount).toLocaleString()} paid to QUICKMART SUPERMARKET TILL {tillNumber} on {new Date().toLocaleDateString('en-KE')} at {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Thank you for shopping fresh at Quickmart!&quot;
+                &quot;{receiptCode} Confirmed. Ksh {Number(amount).toLocaleString()} sent to QUICKMATT SUPERMARKET Paybill {paybillNumber} for account {accountNumber} on {new Date().toLocaleDateString('en-KE')} at {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Thank you for shopping fresh at QUICKMATT SUPERMARKET!&quot;
               </div>
 
               <p className="text-xs text-gray-500 animate-pulse">

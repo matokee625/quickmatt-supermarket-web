@@ -8,6 +8,8 @@ import { useBranch } from '@/context/BranchContext';
 import { useOrder } from '@/context/OrderContext';
 import { useToast } from '@/context/ToastContext';
 import MpesaModal from '@/components/MpesaModal';
+import PaybillQrCard from '@/components/PaybillQrCard';
+import { MPESA_PAYBILL, MPESA_ACCOUNT_NUMBER } from '@/data/branches';
 import {
   FiTruck,
   FiMapPin,
@@ -101,7 +103,12 @@ export default function CheckoutPage() {
     } else {
       finalizeOrder({
         method: paymentMethod,
-        status: paymentMethod === 'card' ? 'Paid (Card)' : 'Pending (Pay on Delivery)',
+        status:
+          paymentMethod === 'card'
+            ? 'Paid (Card)'
+            : paymentMethod === 'paybill'
+              ? `Pending Paybill Verification (${MPESA_PAYBILL} / ${MPESA_ACCOUNT_NUMBER})`
+              : 'Pending (Pay on Delivery)',
       });
     }
   };
@@ -232,7 +239,7 @@ export default function CheckoutPage() {
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
-                      {b.name} ({b.city}) — {b.hours} [Till: {b.tillNumber}]
+                      {b.name} ({b.city}) — {b.hours} [Paybill: {MPESA_PAYBILL} | Acc: {MPESA_ACCOUNT_NUMBER}]
                     </option>
                   ))}
                 </select>
@@ -354,13 +361,13 @@ export default function CheckoutPage() {
                       </div>
                       <div>
                         <h4 className="font-bold text-xs sm:text-sm text-gray-900 flex items-center gap-2">
-                          <span>Lipa na M-Pesa (Till {selectedBranch.tillNumber})</span>
+                          <span>Lipa na M-Pesa (Paybill {MPESA_PAYBILL} &bull; Acc {MPESA_ACCOUNT_NUMBER})</span>
                           <span className="bg-[#009639] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                             Recommended
                           </span>
                         </h4>
                         <p className="text-[11px] text-gray-500">
-                          Instant STK push prompt will be sent directly to your phone.
+                          Instant STK push prompt or scan the Paybill QR code directly.
                         </p>
                       </div>
                     </div>
@@ -372,16 +379,19 @@ export default function CheckoutPage() {
                   </div>
 
                   {paymentMethod === 'mpesa' && (
-                    <div className="mt-4 pt-3 border-t border-green-200 space-y-2">
-                      <label className="block text-xs font-bold text-gray-700">
-                        Confirm Phone Number for STK Push:
-                      </label>
-                      <input
-                        type="tel"
-                        value={mpesaPhone}
-                        onChange={(e) => setMpesaPhone(e.target.value)}
-                        className="w-full text-xs sm:text-sm px-4 py-2 bg-white border border-green-300 rounded-xl focus:ring-2 focus:ring-[#009639] focus:outline-none font-bold"
-                      />
+                    <div className="mt-4 pt-3 border-t border-green-200 space-y-3">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                          Confirm Phone Number for STK Push:
+                        </label>
+                        <input
+                          type="tel"
+                          value={mpesaPhone}
+                          onChange={(e) => setMpesaPhone(e.target.value)}
+                          className="w-full text-xs sm:text-sm px-4 py-2 bg-white border border-green-300 rounded-xl focus:ring-2 focus:ring-[#009639] focus:outline-none font-bold"
+                        />
+                      </div>
+                      <PaybillQrCard amount={grandTotal} compact />
                     </div>
                   )}
                 </div>
@@ -417,12 +427,13 @@ export default function CheckoutPage() {
                   </div>
 
                   {paymentMethod === 'paybill' && (
-                    <div className="mt-4 pt-3 border-t border-green-200 text-xs space-y-2 bg-white p-3 rounded-xl border border-green-200">
+                    <div className="mt-4 pt-3 border-t border-green-200 text-xs space-y-3 bg-white p-3 rounded-xl border border-green-200">
+                      <PaybillQrCard amount={grandTotal} compact />
                       <p className="font-bold text-gray-800">How to pay with M-Pesa Paybill:</p>
                       <ol className="list-decimal list-inside space-y-1 text-gray-600">
                         <li>Go to M-Pesa &rarr; Lipa na M-Pesa &rarr; <strong>Paybill</strong></li>
-                        <li>Enter Business No: <strong className="text-gray-900 font-mono">400200</strong></li>
-                        <li>Enter Account No: <strong className="text-gray-900 font-mono">1115252</strong></li>
+                        <li>Enter Business No: <strong className="text-gray-900 font-mono">{MPESA_PAYBILL}</strong></li>
+                        <li>Enter Account No: <strong className="text-gray-900 font-mono">{MPESA_ACCOUNT_NUMBER}</strong></li>
                         <li>Enter Exact Amount: <strong className="text-[#E31E24]">{formatKsh(grandTotal)}</strong></li>
                         <li>Enter PIN and confirm. Paste the M-Pesa reference code below:</li>
                       </ol>
@@ -623,7 +634,8 @@ export default function CheckoutPage() {
         onClose={() => setIsMpesaModalOpen(false)}
         amount={grandTotal}
         phone={mpesaPhone || deliveryAddress.phone}
-        tillNumber={selectedBranch.tillNumber}
+        paybillNumber={MPESA_PAYBILL}
+        accountNumber={MPESA_ACCOUNT_NUMBER}
         onSuccess={handleMpesaSuccess}
       />
     </div>

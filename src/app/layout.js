@@ -17,23 +17,21 @@ const inter = Inter({
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://matokes-supermarket.vercel.app'),
   title: {
-    default: "MATOKE'S SUPERMARKET | Fresh & Easy Online Shopping & Fast Delivery",
-    template: "%s | MATOKE'S SUPERMARKET",
+    default: 'QUICKMATT SUPERMARKET | Fresh & Easy Online Shopping & Fast Delivery',
+    template: '%s | QUICKMATT SUPERMARKET',
   },
   description:
-    "MATOKE'S SUPERMARKET Kenya. Shop fresh groceries, butchery, bakery, dairy, and household essentials online with Lipa na M-Pesa.",
+    'QUICKMATT SUPERMARKET Kenya. Shop fresh groceries, butchery, bakery, dairy, and household essentials online with Lipa na M-Pesa (Paybill 400200, Acc 1115252).',
   keywords: [
-    "MATOKE'S SUPERMARKET",
-    'Matoke Supermarket',
-    'Matokes Supermarket',
-    'Reuben quickmatt supermarket',
+    'QUICKMATT SUPERMARKET',
+    'Quickmatt Supermarket Kenya',
     'Quickmart',
     'online grocery Kenya',
     'supermarket delivery Kenya',
   ],
-  authors: [{ name: "MATOKE'S SUPERMARKET" }],
-  creator: "MATOKE'S SUPERMARKET",
-  publisher: "MATOKE'S SUPERMARKET",
+  authors: [{ name: 'QUICKMATT SUPERMARKET' }],
+  creator: 'QUICKMATT SUPERMARKET',
+  publisher: 'QUICKMATT SUPERMARKET',
   formatDetection: {
     email: false,
     address: true,
@@ -45,9 +43,9 @@ export const metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_KE',
-    url: 'https://quickmart.co.ke',
-    siteName: 'Quickmart Supermarket Kenya',
-    title: 'Quickmart Supermarket Kenya | Fresh & Easy Online Groceries',
+    url: 'https://matokes-supermarket.vercel.app',
+    siteName: 'QUICKMATT SUPERMARKET',
+    title: 'QUICKMATT SUPERMARKET | Fresh & Easy Online Groceries',
     description:
       'Order fresh groceries, bakery deli items, butchery cuts, and household essentials online with 45-min delivery across Nairobi & Kenya.',
     images: [
@@ -55,15 +53,15 @@ export const metadata = {
         url: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=1200&auto=format&fit=crop',
         width: 1200,
         height: 630,
-        alt: 'Quickmart Supermarket Kenya Aisles and Fresh Groceries',
+        alt: 'QUICKMATT SUPERMARKET Kenya Aisles and Fresh Groceries',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Quickmart Supermarket Kenya | Fresh & Easy',
+    title: 'QUICKMATT SUPERMARKET | Fresh & Easy',
     description: 'Fast 45-minute supermarket grocery delivery in Nairobi & Kenya.',
-    creator: '@QuickmartKenya',
+    creator: '@QuickmattKenya',
     images: ['https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=1200&auto=format&fit=crop'],
   },
   robots: {
@@ -82,7 +80,7 @@ export const metadata = {
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'GroceryStore',
-  name: "MATOKE'S SUPERMARKET Kenya",
+  name: 'QUICKMATT SUPERMARKET Kenya',
   image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=1200&auto=format&fit=crop',
   '@id': 'https://matokes-supermarket.vercel.app',
   url: 'https://matokes-supermarket.vercel.app',

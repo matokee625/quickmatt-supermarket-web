@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import { FiPhone, FiMail, FiMapPin, FiClock, FiShield, FiTrendingUp, FiInstagram, FiFacebook, FiTwitter } from 'react-icons/fi';
+import { FiPhone, FiMail, FiMapPin, FiClock, FiShield, FiInstagram, FiFacebook, FiTwitter } from 'react-icons/fi';
+import QrCodeDisplay from '@/components/QrCodeDisplay';
+import { MPESA_PAYBILL, MPESA_ACCOUNT_NUMBER } from '@/data/branches';
 
 export default function Footer() {
   return (
@@ -35,19 +37,43 @@ export default function Footer() {
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-xl bg-[#E31E24] flex items-center justify-center text-white font-black text-lg">Q</div>
-              <span className="text-2xl font-black text-white">
-                Quick<span className="text-[#E31E24]">mart</span>
+              <span className="text-xl sm:text-2xl font-black text-white">
+                QUICKMATT <span className="text-[#E31E24]">SUPERMARKET</span>
               </span>
             </Link>
             <p className="text-gray-400 text-xs leading-relaxed max-w-sm">
-              Quickmart Supermarket is Kenya's leading homegrown retail chain with 60+ branches across Nairobi, Nakuru, Eldoret, Kisumu, and the Coast. Fresh &amp; Easy every day.
+              QUICKMATT SUPERMARKET is Kenya&apos;s leading homegrown retail chain with 60+ branches across Nairobi, Nakuru, Eldoret, Kisumu, and the Coast. Fresh &amp; Easy every day.
             </p>
             <div className="p-3.5 bg-white/5 rounded-xl border border-white/10 text-xs space-y-1.5">
               <p className="text-[#E31E24] font-bold flex items-center gap-1.5">
                 <FiShield className="w-4 h-4" />
-                <span>Certified Kenyan Retailer</span>
+                <span>Lipa na M-Pesa Paybill</span>
+              </p>
+              <p className="text-gray-300 text-[11px] font-mono">
+                Paybill: <strong className="text-white">{MPESA_PAYBILL}</strong> &bull; Account: <strong className="text-white">{MPESA_ACCOUNT_NUMBER}</strong>
               </p>
               <p className="text-gray-400 text-[11px]">KRA ETR Certified · CMA Compliant · M-Pesa Business</p>
+            </div>
+
+            {/* Website QR Code */}
+            <div className="p-3.5 bg-white/5 rounded-xl border border-white/10 flex items-center gap-3.5 max-w-sm">
+              <div className="bg-white p-1.5 rounded-xl flex-shrink-0">
+                <QrCodeDisplay
+                  value="https://matokes-supermarket.vercel.app"
+                  size={84}
+                  alt="Scan to open QUICKMATT SUPERMARKET website"
+                  darkColor="#111827"
+                />
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-white">Scan Website QR Code</p>
+                <p className="text-[11px] text-gray-400 leading-snug">
+                  Scan with your phone camera to open QUICKMATT SUPERMARKET online store.
+                </p>
+                <p className="text-[10px] font-mono text-amber-300 break-all">
+                  matokes-supermarket.vercel.app
+                </p>
+              </div>
             </div>
             {/* Social */}
             <div className="flex items-center gap-3 pt-1">
@@ -132,7 +158,7 @@ export default function Footer() {
       {/* Bottom */}
       <div className="border-t border-white/10 py-4 px-4">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
-          <p>© {new Date().getFullYear()} Quickmart Supermarket Ltd. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} QUICKMATT SUPERMARKET Ltd. All rights reserved.</p>
           <p>Powered by Safaricom M-Pesa · KRA ETR Certified · 100% Kenyan 🇰🇪</p>
         </div>
       </div>

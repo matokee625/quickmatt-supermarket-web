@@ -50,12 +50,13 @@ export default function ReceiptModal({ isOpen, onClose, order }) {
           {/* Header */}
           <div className="text-center space-y-1 border-b border-dashed border-gray-300 pb-4">
             <h2 className="text-xl font-black tracking-tight text-gray-900 font-sans">
-              QUICKMART SUPERMARKET
+              QUICKMATT SUPERMARKET
             </h2>
             <p className="text-[11px] font-sans font-semibold text-[#E31E24]">
               Fresh & Easy • Kilimani • Westlands • Nationwide
             </p>
             <p className="text-[10px] text-gray-500">{branchName}</p>
+            <p className="text-[10px] text-gray-600 font-bold">Paybill: 400200 | Account: 1115252</p>
             <p className="text-[10px] text-gray-500">VAT PIN: P051892301A | KRA ETR VERIFIED</p>
             <p className="text-[10px] text-gray-500">Tel: +254 709 123 000 | info@quickmart.co.ke</p>
           </div>
